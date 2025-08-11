@@ -6,8 +6,13 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci --only=production
+# Install dependencies - include dev dependencies for development
+ARG NODE_ENV=production
+RUN if [ "$NODE_ENV" = "development" ]; then \
+        npm ci; \
+    else \
+        npm ci --only=production; \
+    fi
 
 # Runtime stage
 FROM node:18-alpine
