@@ -1,9 +1,9 @@
-# gcp-python-uv
+# gcp-nodejs
 
-[![CI](https://github.com/mi-skam/_gcp-python-uv/actions/workflows/ci.yml/badge.svg)](https://github.com/mi-skam/_gcp-python-uv/actions/workflows/ci.yml)
-[![Release and Deploy](https://github.com/mi-skam/_gcp-python-uv/actions/workflows/release.yml/badge.svg)](https://github.com/mi-skam/_gcp-python-uv/actions/workflows/release.yml)
+[![CI](https://github.com/mi-skam/_gcp-nodejs/actions/workflows/ci.yml/badge.svg)](https://github.com/mi-skam/_gcp-nodejs/actions/workflows/ci.yml)
+[![Release and Deploy](https://github.com/mi-skam/_gcp-nodejs/actions/workflows/release.yml/badge.svg)](https://github.com/mi-skam/_gcp-nodejs/actions/workflows/release.yml)
 
-Flask application template for Google Cloud Run deployment using Docker, uv package management, and just for task automation.
+Node.js Express application template for Google Cloud Run deployment using Docker and just for task automation.
 
 **🚀 Zero Configuration Required** - Clone and run `just dev` to get started immediately!
 
@@ -16,7 +16,7 @@ Flask application template for Google Cloud Run deployment using Docker, uv pack
 - [gcloud CLI](https://cloud.google.com/sdk/docs/install)
 - [jq](https://jqlang.github.io/jq/) - For log formatting
 
-Note: No local Python or uv installation required.
+Note: No local Node.js installation required.
 
 ## Quick Start
 
@@ -25,7 +25,7 @@ Note: No local Python or uv installation required.
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd gcp-python-uv
+cd gcp-nodejs
 
 # Start development server immediately (http://localhost:8082)
 just dev
@@ -61,7 +61,7 @@ just destroy
 |---------|-------------|
 | `just dev [port]` | Start dev server with live reload (default: 8082) |
 | `just test-prod [port]` | Test production build locally |
-| `just update` | Update Python dependencies |
+| `just update` | Update Node.js dependencies |
 
 ### Build & Deploy
 | Command | Description |
@@ -78,32 +78,32 @@ just destroy
 The project works with zero configuration using these defaults:
 
 - **Region**: `europe-west3`
-- **Service Name**: `gcp-python-uv`
+- **Service Name**: `gcp-nodejs`
 - **Ports**: `8080` (production), `8082` (development)
 - **Registry**: `cloud-run-apps`
 - **Project**: Uses your current `gcloud` project
 
 **To customize**: Copy `.env.example` to `.env` and modify any values.
 
-### Python Version Management
+### Node.js Version Management
 
-Python version is controlled by `.python-version` file:
+Node.js version is controlled by `.nvmrc` file:
 
 ```bash
 # Check current version
-cat .python-version
+cat .nvmrc
 
-# Change to Python 3.11
-echo "3.11" > .python-version
+# Change to Node.js 20
+echo "20" > .nvmrc
 just build
 just deploy
 
-# Change to Python 3.13
-echo "3.13" > .python-version
+# Change to Node.js 16
+echo "16" > .nvmrc
 ```
 
 The system automatically:
-- Derives the Docker image (`python:X.Y-slim`)
+- Derives the Docker image (`node:X-alpine`)
 - Manages version-specific dependencies
 - Ensures consistency across all environments
 
@@ -147,19 +147,20 @@ The project intelligently handles different platforms:
 
 ## API Endpoints
 
-The Flask application provides:
+The Express application provides:
 
 - `GET /` - Returns system info and timestamp
 - `GET /health` - Health check endpoint
-- `GET /echo/<text>` - Echo service for testing
+- `GET /echo/:text` - Echo service for testing
 
 Example response from `/`:
 ```json
 {
-  "message": "Hello from Cloud Run!",
-  "python_version": "3.12.0 (main, ...)",
-  "timestamp": "2024-01-01T12:00:00.000000",
-  "deployed_with": "uv + Docker"
+  "message": "Hello from Node.js on Cloud Run!",
+  "node_version": "v18.17.0",
+  "timestamp": "2024-01-01T12:00:00.000Z",
+  "platform": "linux",
+  "hostname": "gcp-nodejs-abc123"
 }
 ```
 
@@ -211,9 +212,9 @@ git push origin v0.2.0
 ### 🧪 Continuous Integration
 
 Pull requests and main branch pushes trigger:
-- Multi-version Python testing (3.9, 3.11, 3.12)
+- Multi-version Node.js testing (16, 18, 20)
 - Docker build verification
-- Flask application health checks
+- Express application health checks
 
 ### 📋 CI/CD Setup
 

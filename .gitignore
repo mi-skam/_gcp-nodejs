@@ -85,4 +85,4 @@ Thumbs.db
 
 # Project specific
 secrets/
-private/
+private/node_modules/

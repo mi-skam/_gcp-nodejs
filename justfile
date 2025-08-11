@@ -1,4 +1,4 @@
-# justfile for gcp-python-uv project
+# justfile for gcp-nodejs project
 
 # ==================== Configuration ====================
 # Load environment variables from .env file if it exists
@@ -7,11 +7,11 @@ set dotenv-load := true
 # Core configuration (from .env or environment with sensible defaults)
 project_id := env_var_or_default("GCP_PROJECT_ID", `gcloud config get-value project`)
 region := env_var_or_default("GCP_REGION", "europe-west3")
-GCP_SERVICE_NAME := env_var_or_default("GCP_SERVICE_NAME", "gcp-python-uv")
+GCP_SERVICE_NAME := env_var_or_default("GCP_SERVICE_NAME", "gcp-nodejs")
 
-# Python configuration (single source of truth: .python-version)
-python_version := `cat .python-version | tr -d '\n'`
-python_image := env_var_or_default("PYTHON_IMAGE", "python:" + python_version + "-slim")
+# Node.js configuration (single source of truth: .nvmrc)
+node_version := `cat .nvmrc | tr -d '\n'`
+node_image := env_var_or_default("NODE_IMAGE", "node:" + node_version + "-alpine")
 
 # Port configuration
 port := env_var_or_default("PORT", "8080")
@@ -54,19 +54,19 @@ build platform="":
     set -euo pipefail
     if [ -z "{{platform}}" ]; then
         echo "🔨 Building Docker image for host platform..."
-        docker build --build-arg PYTHON_IMAGE={{python_image}} -t {{GCP_SERVICE_NAME}} -t {{image_tag}} .
+        docker build -t {{GCP_SERVICE_NAME}} -t {{image_tag}} .
     else
         echo "🔨 Building Docker image for platform {{platform}}..."
-        docker build --platform {{platform}} --build-arg PYTHON_IMAGE={{python_image}} -t {{GCP_SERVICE_NAME}} -t {{image_tag}} .
+        docker build --platform {{platform}} -t {{GCP_SERVICE_NAME}} -t {{image_tag}} .
     fi
 
 # Update dependencies
 update:
     #!/usr/bin/env bash
     set -euo pipefail
-    echo "📦 Updating dependencies with dockerized uv..."
-    docker run --rm -v $(pwd):/app -w /app {{python_image}} sh -c "pip install uv && uv lock --upgrade"
-    echo "✅ Dependencies updated in uv.lock"
+    echo "📦 Updating dependencies with npm..."
+    docker run --rm -v $(pwd):/app -w /app {{node_image}} npm update
+    echo "✅ Dependencies updated"
 
 # Clean up local Docker images
 clean:
@@ -177,7 +177,7 @@ _build-and-push: _setup-registry
     #!/usr/bin/env bash
     set -euo pipefail
     echo "🔨 Building Docker image for Cloud Run (linux/amd64)..."
-    docker build --platform linux/amd64 --build-arg PYTHON_IMAGE={{python_image}} -t {{image_tag}} .
+    docker build --platform linux/amd64 -t {{image_tag}} .
     echo "📤 Pushing to Artifact Registry..."
     docker push {{image_tag}}
 

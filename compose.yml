@@ -2,23 +2,23 @@ services:
   web:
     build:
       context: .
-      args:
-        PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.12-slim}
     ports:
       - "${DEV_LOCAL_PORT:-8082}:${PORT:-8080}"
     environment:
       - PORT=${PORT:-8080}
-      - FLASK_DEBUG=${FLASK_DEBUG:-true}
-      - FLASK_ENV=development
-    command: ["python", "main.py"]
+      - NODE_ENV=development
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: ["npm", "run", "dev"]
     develop:
       watch:
         - action: sync
           path: .
           target: /app
           ignore:
-            - .venv/
+            - node_modules/
         - action: rebuild
-          path: ./uv.lock
+          path: ./package.json
         - action: rebuild
-          path: ./pyproject.toml
+          path: ./package-lock.json

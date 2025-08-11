@@ -4,13 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Flask application with uv dependency management designed for containerized deployment to Google Cloud Run. The project uses `just` for task automation, Docker Compose for development, and supports multiple Python versions through `.python-version`.
+Node.js Express application designed for containerized deployment to Google Cloud Run. The project uses `just` for task automation, Docker Compose for development, and supports multiple Node.js versions through `.nvmrc`.
 
 ## Environment Setup
 
 1. **Copy the environment template**: `cp .env.example .env`
 2. **Configure your settings** in `.env` (required for all commands)
-3. **Python version** is controlled by `.python-version` file (currently 3.12)
+3. **Node.js version** is controlled by `.nvmrc` file (currently 18)
 
 ## Key Commands
 
@@ -18,7 +18,7 @@ Flask application with uv dependency management designed for containerized deplo
 ```bash
 just dev [port]       # Start development server with Docker Compose watch mode (default: 8082)
 just test-prod [port] # Test production build locally
-just update           # Update dependencies using dockerized uv
+just update           # Update dependencies using npm
 ```
 
 ### Build & Deploy
@@ -44,34 +44,34 @@ All configuration is managed through environment variables in `.env`:
 - **GCP_SERVICE_NAME**: Cloud Run service name (gcp-python-uv)
 - **PORT**: Application port (8080)
 - **DEV_LOCAL_PORT**: Local development port (8082)
-- **PYTHON_IMAGE**: Auto-derived from `.python-version`
+- **NODE_IMAGE**: Auto-derived from `.nvmrc`
 
-### Python Version Management
-- **Single source of truth**: `.python-version` file
-- **Automatic image derivation**: `python:X.Y-slim`
-- **Tested versions**: 3.9, 3.11, 3.12
-- **Change version**: `echo "3.13" > .python-version`
+### Node.js Version Management
+- **Single source of truth**: `.nvmrc` file
+- **Automatic image derivation**: `node:X-alpine`
+- **Tested versions**: 16, 18, 20
+- **Change version**: `echo "20" > .nvmrc`
 
 ### Docker Build Strategy
 - **Platform flexibility**: 
   - `just build` - Uses host platform (fast local builds)
   - `just build linux/amd64` - For x86_64 servers
   - `just deploy` - Always uses linux/amd64 for Cloud Run
-- **Multi-stage builds** with uv for fast dependency installation
+- **Multi-stage builds** for optimized production images
 - **Security**: Runs as non-root user (appuser)
 
 ### Development Workflow
 - **Docker Compose with watch mode**: Auto-syncs file changes
 - **No local dependencies**: Everything runs in containers
-- **Dockerized uv**: No need for local uv installation
+- **Dockerized npm**: No need for local Node.js installation
 
-### Flask Application
-- `main.py`: Simple Flask app with three endpoints
-  - `/` - Returns JSON with timestamp and Python version
+### Express Application
+- `app.js`: Simple Express app with three endpoints
+  - `/` - Returns JSON with timestamp and Node.js version
   - `/health` - Health check endpoint
-  - `/echo/<text>` - Echo service for testing
+  - `/echo/:text` - Echo service for testing
 - Configurable via environment variables
-- Production-ready with Gunicorn
+- Production-ready with proper error handling
 
 ## Common Issues and Solutions
 
@@ -98,11 +98,11 @@ gcloud auth login           # Authenticate with Google Cloud
 gcloud config set project PROJECT_ID  # Set default project
 ```
 
-## Testing Python Version Changes
+## Testing Node.js Version Changes
 
-1. **Change Python version**:
+1. **Change Node.js version**:
    ```bash
-   echo "3.11" > .python-version
+   echo "20" > .nvmrc
    ```
 
 2. **Build and test locally**:
@@ -143,13 +143,13 @@ gcloud config set project PROJECT_ID  # Set default project
 .
 ├── .env.example        # Environment template (tracked)
 ├── .env               # Local configuration (gitignored)
-├── .python-version    # Python version specification
+├── .nvmrc            # Node.js version specification
 ├── compose.yml        # Docker Compose configuration
 ├── Dockerfile         # Multi-stage build with uv
 ├── justfile          # Task automation
-├── main.py           # Flask application
-├── pyproject.toml    # Python dependencies
-└── uv.lock          # Locked dependencies
+├── app.js            # Express application
+├── package.json      # Node.js dependencies
+└── package-lock.json # Locked dependencies
 ```
 
 ## Design Patterns Used
@@ -158,4 +158,4 @@ gcloud config set project PROJECT_ID  # Set default project
 - **Factory Pattern**: `_build-and-push` creates standardized images
 - **Singleton Pattern**: `_setup-registry` ensures single repository
 - **Configuration as Code**: All settings in `.env`
-- **Single Source of Truth**: `.python-version` for Python version
+- **Single Source of Truth**: `.nvmrc` for Node.js version
